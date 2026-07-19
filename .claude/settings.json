@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(run)",
+      "Skill(run:*)",
+      "Bash(which chromium *)",
+      "Read(//home/abidit/.cache/**)",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(curl -s -o /dev/null -w '%{http_code}\\\\n' http://localhost:3000)",
+      "Skill(update-config)",
+      "Skill(update-config:*)",
+      "Bash(bash -n)",
+      "Bash(curl -is http://localhost:11434 --max-time 2 -o /dev/null -w 'ollama: %{http_code}\\\\n')",
+      "Bash(curl -s -X POST http://localhost:3000/api/agent -H \"Content-Type: application/json\" -d '{\"query\":\"What feeds the churn model?\"}' -w '\\\\nhttp: %{http_code}\\\\n')"
+    ]
+  }
+}
