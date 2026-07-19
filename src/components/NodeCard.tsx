@@ -27,7 +27,8 @@ function ringStyle(status: NodeStatus, typeColor: string): CSSProperties {
     case 'active':
       return {
         border: '2px solid #fff',
-        boxShadow: '0 0 12px rgba(255, 255, 255, 0.6)',
+        boxShadow: `0 0 14px ${typeColor}`,
+        backgroundColor: `color-mix(in srgb, ${typeColor} 10%, #1a1a1a)`,
       };
     case 'highlighted':
       return { border: `2px solid ${typeColor}` };
@@ -47,7 +48,7 @@ const STATUS_VARIANTS: Record<NodeStatus, { opacity: number; scale: number }> =
     highlighted: { opacity: 1, scale: 1 },
     warning: { opacity: 1, scale: 1 },
     error: { opacity: 1, scale: 1 },
-    dimmed: { opacity: 0.25, scale: 1 },
+    dimmed: { opacity: 0.15, scale: 1 },
   };
 
 export function DataNode({ data }: NodeProps<DataNodeType>) {
@@ -59,7 +60,7 @@ export function DataNode({ data }: NodeProps<DataNodeType>) {
       layout
       animate={STATUS_VARIANTS[status]}
       transition={{ duration: 0.25 }}
-      className="relative h-[60px] w-[180px] overflow-hidden rounded-md bg-[#1a1a1a]"
+      className="relative h-[64px] w-[200px] overflow-hidden rounded-md bg-[#1a1a1a]"
       style={ringStyle(status, color)}
     >
       <Handle type="target" position={Position.Left} className="!bg-[#333]" />
@@ -68,11 +69,11 @@ export function DataNode({ data }: NodeProps<DataNodeType>) {
         style={{ backgroundColor: color }}
       />
       <div className="flex h-full flex-col justify-center gap-1 pr-2 pl-3">
-        <div className="flex items-center gap-1.5 font-mono text-[11px] text-white">
-          <span>{TYPE_ICONS[node.type]}</span>
+        <div className="flex items-center gap-1.5 font-mono text-[12px] text-white">
+          <span className="text-[14px]">{TYPE_ICONS[node.type]}</span>
           <span className="truncate">{node.label}</span>
         </div>
-        <div className="text-[9px] text-[#666]">{node.owner}</div>
+        <div className="text-[10px] text-[#666]">{node.owner}</div>
       </div>
       <Handle type="source" position={Position.Right} className="!bg-[#333]" />
     </motion.div>

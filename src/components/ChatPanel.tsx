@@ -40,8 +40,8 @@ export function ChatPanel({
   return (
     <div className="flex h-full flex-col">
       <header className="px-4 pt-4 pb-3">
-        <h1 className="font-bold text-[16px] text-white">DataHub Navigator</h1>
-        <p className="mt-0.5 text-[11px] text-[#666]">
+        <h1 className="font-bold text-[15px] text-white">DataHub Navigator</h1>
+        <p className="mt-0.5 text-[11px] text-[#555]">
           Ask anything about your data stack
         </p>
       </header>
@@ -52,11 +52,11 @@ export function ChatPanel({
         {messages.map((message, index) => (
           <div key={message.id} className="flex flex-col gap-3">
             {message.role === 'user' ? (
-              <div className="max-w-[85%] self-end rounded-2xl bg-[#1d4ed8] px-3 py-1.5 text-[13px] text-white">
+              <div className="max-w-[85%] self-end rounded-2xl bg-[#1d4ed8] px-2.5 py-1 text-[12px] text-white">
                 {message.content}
               </div>
             ) : (
-              <div className="max-w-[85%] self-start rounded-lg bg-[#1a1a1a] px-3 py-1.5 text-[13px] text-white">
+              <div className="max-w-[85%] self-start rounded-lg bg-[#161616] px-3 py-1.5 text-[13px] text-white">
                 {message.content}
               </div>
             )}
@@ -80,7 +80,7 @@ export function ChatPanel({
               type="button"
               disabled={isLoading}
               onClick={() => onSubmit(query)}
-              className="rounded border border-[#444] bg-[#1a1a1a] px-2 py-1 text-[10px] text-white transition-colors hover:bg-[#222] disabled:opacity-50"
+              className="rounded border border-[#444] bg-[#161616] px-1.5 py-0.5 text-[10px] text-white transition-colors hover:bg-[#222] disabled:opacity-50"
             >
               {query}
             </button>

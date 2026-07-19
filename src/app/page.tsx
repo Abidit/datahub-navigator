@@ -109,6 +109,7 @@ export default function Home() {
           nodes={GRAPH_NODES}
           edges={GRAPH_EDGES}
           activeNodeIds={activeNodeIds}
+          isTraversing={isRunning}
           onNodeClick={setSelectedNode}
         />
       </main>

@@ -1,8 +1,8 @@
 import dagre from 'dagre';
 import type { GraphEdge, GraphNode } from '@/types/graph';
 
-const NODE_WIDTH = 180;
-const NODE_HEIGHT = 60;
+const NODE_WIDTH = 200;
+const NODE_HEIGHT = 64;
 
 export function computeLayout(
   nodes: GraphNode[],

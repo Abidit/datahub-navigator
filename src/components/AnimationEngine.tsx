@@ -41,10 +41,20 @@ export function AnimationEngine({
             transition={{ duration: 0.3 }}
             className="flex items-start gap-2"
           >
-            <span
+            <motion.span
               className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
                 isActive ? 'bg-[#3B82F6]' : 'bg-[#3B82F6]/40'
               }`}
+              animate={
+                isActive
+                  ? { scale: [1, 1.4, 1], opacity: [1, 0.7, 1] }
+                  : { scale: 1, opacity: 1 }
+              }
+              transition={
+                isActive
+                  ? { duration: 0.9, repeat: Number.POSITIVE_INFINITY }
+                  : { duration: 0.2 }
+              }
             />
             <span
               className={`text-[13px] leading-5 transition-colors ${
@@ -61,7 +71,7 @@ export function AnimationEngine({
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="mt-2 rounded-md border border-[#333] bg-[#1a1a1a] p-3 text-[13px] text-white leading-5"
+          className="mt-2 rounded-md border-[#3B82F6] border-l-[3px] bg-[#1a1a1a] p-3 text-[13px] text-white leading-5"
         >
           {answer}
         </motion.div>
