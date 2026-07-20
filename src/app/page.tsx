@@ -1,17 +1,29 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ChatPanel } from '@/components/ChatPanel';
 import { GraphCanvas } from '@/components/GraphCanvas';
 import { NodeDetail } from '@/components/NodeDetail';
 import { useTraversal } from '@/hooks/useTraversal';
+import type { GraphSource } from '@/lib/datahub';
 import { GRAPH_EDGES, GRAPH_NODES } from '@/lib/graphData';
-import type { ChatMessage, GraphNode, TraversalStep } from '@/types/graph';
+import type {
+  ChatMessage,
+  GraphEdge,
+  GraphNode,
+  TraversalStep,
+} from '@/types/graph';
 
 interface AgentApiResponse {
   steps?: TraversalStep[];
   answer?: string;
   error?: string;
+}
+
+interface GraphApiResponse {
+  nodes?: GraphNode[];
+  edges?: GraphEdge[];
+  source?: GraphSource;
 }
 
 function createMessage(
@@ -41,6 +53,33 @@ export default function Home() {
     resetTraversal,
   } = useTraversal();
   const [currentTraversal, setCurrentTraversal] = useState<TraversalStep[]>([]);
+  const [graph, setGraph] = useState<{
+    nodes: GraphNode[];
+    edges: GraphEdge[];
+  }>({ nodes: GRAPH_NODES, edges: GRAPH_EDGES });
+  const [graphSource, setGraphSource] = useState<GraphSource | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const response = await fetch('/api/graph');
+        const payload = (await response.json()) as GraphApiResponse;
+        if (cancelled || !response.ok || !payload.nodes || !payload.edges) {
+          if (!cancelled) setGraphSource('static');
+          return;
+        }
+        setGraph({ nodes: payload.nodes, edges: payload.edges });
+        setGraphSource(payload.source ?? 'static');
+      } catch {
+        if (!cancelled) setGraphSource('static');
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = useCallback(
     async (query: string) => {
@@ -104,10 +143,19 @@ export default function Home() {
           />
         </ChatPanel>
       </aside>
-      <main className="min-w-0 flex-1">
+      <main className="relative min-w-0 flex-1">
+        {graphSource && (
+          <div className="absolute top-3 right-3 z-10 rounded-full border border-[#333] bg-[#111] px-2.5 py-1 font-mono text-[10px]">
+            {graphSource === 'datahub-mcp' ? (
+              <span className="text-[#10B981]">● DataHub MCP</span>
+            ) : (
+              <span className="text-[#555]">● Demo Mode</span>
+            )}
+          </div>
+        )}
         <GraphCanvas
-          nodes={GRAPH_NODES}
-          edges={GRAPH_EDGES}
+          nodes={graph.nodes}
+          edges={graph.edges}
           activeNodeIds={activeNodeIds}
           isTraversing={isRunning}
           onNodeClick={setSelectedNode}
