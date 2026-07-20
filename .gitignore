@@ -43,3 +43,6 @@ next-env.d.ts
 # claude session summary + local settings
 OUTPUT.md
 .claude/settings.local.json
+
+# devpost submission draft (copy-paste only, not for commit)
+DEVPOST.md

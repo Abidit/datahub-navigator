@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DataHub Navigator
 
-## Getting Started
+> Ask anything about your data stack. Watch the agent think.
 
-First, run the development server:
+**Built for the DataHub Agent Hackathon 2026**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What it does
+
+DataHub Navigator is an AI agent that makes data lineage explorable
+through animated, conversational visualization.
+
+You ask a question in plain English. The agent:
+1. Reads your data graph from DataHub via the official MCP Server
+2. Plans a step-by-step traversal using Llama 3 (local, no API key needed)
+3. Animates through your lineage graph — nodes light up, edges trace,
+   camera follows
+4. Surfaces the answer with context: ownership, schemas, tags
+
+**Example queries:**
+- "What breaks if we drop the raw_users table?"
+- "Show me the path from raw clickstream to the churn model"
+- "Which tables contain PII data?"
+- "Who owns the data feeding our revenue dashboard?"
+
+The animation IS the agent's reasoning made visible.
+
+---
+
+## Architecture
+
+```
+User query
+→ Next.js API route (/api/agent)
+→ Ollama (Llama 3, local) — plans traversal steps
+→ TraversalStep[] returned to frontend
+→ useTraversal hook — animates nodes sequentially
+→ React Flow canvas — nodes highlight, edges flow, camera follows
+
+Graph data
+→ /api/graph route
+→ DataHub MCP Server (stdio, real MCP protocol)
+→ BFS lineage traversal over DataHub entity graph
+→ Converted from DataHub URNs → GraphNode/GraphEdge types
+→ Falls back to static sample data if DataHub unavailable
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript |
+| Graph rendering | @xyflow/react (React Flow v12) |
+| Animation | Framer Motion v12 |
+| Graph layout | Dagre (LR auto-layout) |
+| AI reasoning | Ollama + Llama 3 (local, free) |
+| DataHub integration | @modelcontextprotocol/sdk (real MCP stdio) |
+| Styling | Tailwind CSS v4 |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Prerequisites
 
-## Learn More
+- Node.js 20+
+- Yarn
+- Ollama installed and running
+- Llama 3 model pulled
 
-To learn more about Next.js, take a look at the following resources:
+## Setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# 1. Clone the repo
+git clone https://github.com/Abidit/datahub-navigator.git
+cd datahub-navigator
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# 2. Install dependencies
+yarn install
 
-## Deploy on Vercel
+# 3. Start Ollama (in a separate terminal)
+ollama serve
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# 4. Pull Llama 3 (first time only, ~4.7GB)
+ollama pull llama3
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# 5. Start the dev server
+yarn dev
+
+# 6. Open http://localhost:3000
+```
+
+The app starts in Demo Mode using sample lineage data (15 nodes
+across tables, pipelines, ML models, and dashboards). No DataHub
+instance required to explore the UI.
+
+## Connecting to a real DataHub instance
+
+Set these environment variables in .env.local:
+
+```
+DATAHUB_GMS_URL=http://localhost:8080
+DATAHUB_GMS_TOKEN=your-token-here
+```
+
+Restart the dev server. The badge in the top-right switches from
+"Demo Mode" to "● DataHub MCP" when connected.
+
+## DataHub MCP Integration
+
+Uses the real MCP stdio protocol via @modelcontextprotocol/sdk.
+Three tools registered:
+
+- `datahub_get_lineage` — BFS traversal from any entity URN
+- `datahub_search_entities` — full-text search across entity graph
+- `datahub_get_entity` — fetch schema, ownership, tags for one entity
+
+Entities use standard DataHub URN format:
+
+```
+urn:li:dataset:(urn:li:dataPlatform:postgres,raw_users,PROD)
+urn:li:mlModel:(urn:li:dataPlatform:mlflow,churn_model_v2,PROD)
+urn:li:dashboard:(looker,retention_dashboard)
+```
+
+## Sample Graph
+
+The demo includes a realistic 15-node lineage graph:
+
+```
+Raw tables (4)  →  Pipelines (4)    →  ML Models (3)     →  Dashboards (4)
+raw_events         etl_event_agg       churn_model_v2        retention_dashboard
+raw_users          etl_user_feat       ltv_model_v1           revenue_dashboard
+raw_payments       etl_revenue         recommender_v3         product_dashboard
+raw_products       etl_churn_feat                              exec_dashboard
+```
+
+## License
+
+Apache 2.0 — see LICENSE
