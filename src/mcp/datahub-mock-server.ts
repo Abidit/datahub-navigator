@@ -12,6 +12,13 @@ import {
   toDataHubNode,
 } from './urn';
 
+const gmsUrl = process.env.DATAHUB_GMS_URL;
+if (gmsUrl) {
+  process.stderr.write(`DataHub MCP: connecting to ${gmsUrl}\n`);
+} else {
+  process.stderr.write('DataHub MCP: running in demo mode\n');
+}
+
 const NODE_BY_ID = new Map<string, GraphNode>(
   GRAPH_NODES.map((node) => [node.id, node])
 );

@@ -23,10 +23,30 @@ const CALL_TIMEOUT_MS = 8000;
 
 let clientPromise: Promise<Client> | null = null;
 
+export function isDataHubConfigured(): boolean {
+  return Boolean(process.env.DATAHUB_GMS_URL);
+}
+
+function buildSpawnEnv(
+  gmsUrl: string,
+  gmsToken: string | undefined
+): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value !== undefined) env[key] = value;
+  }
+  env.DATAHUB_GMS_URL = gmsUrl;
+  if (gmsToken) env.DATAHUB_GMS_TOKEN = gmsToken;
+  return env;
+}
+
 function createClient(): Promise<Client> {
+  const gmsUrl = process.env.DATAHUB_GMS_URL;
+  const gmsToken = process.env.DATAHUB_GMS_TOKEN;
   const transport = new StdioClientTransport({
     command: path.join(process.cwd(), 'node_modules', '.bin', 'tsx'),
     args: [path.join(process.cwd(), 'src', 'mcp', 'datahub-mock-server.ts')],
+    ...(gmsUrl ? { env: buildSpawnEnv(gmsUrl, gmsToken) } : {}),
   });
   const client = new Client({ name: 'datahub-navigator', version: '0.1.0' });
   return client.connect(transport).then(() => client);

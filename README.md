@@ -98,8 +98,14 @@ DATAHUB_GMS_URL=http://localhost:8080
 DATAHUB_GMS_TOKEN=your-token-here
 ```
 
-Restart the dev server. The badge in the top-right switches from
-"Demo Mode" to "● DataHub MCP" when connected.
+The MCP server subprocess will receive these variables and connect
+to your DataHub GMS endpoint. The badge switches from "Demo Mode"
+to "● DataHub MCP" when the connection succeeds.
+
+> **Note:** This project uses the MCP stdio protocol and URN format
+> matching the real DataHub MCP server. To run against a live
+> DataHub instance, replace the mock server with
+> `@acryldata/mcp-server-datahub` and point it at your GMS URL.
 
 ## DataHub MCP Integration
 
