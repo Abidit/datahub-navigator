@@ -42,7 +42,7 @@ export interface TraversalStep {
 
 export type HighlightType = 'info' | 'warning' | 'error';
 
-export interface OllamaResponse {
+export interface AgentResponse {
   traversal: string[];
   narrative: string[];
   answer: string;

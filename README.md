@@ -11,7 +11,9 @@ through animated, conversational visualization.
 
 You ask a question in plain English. The agent:
 1. Reads your data graph from DataHub via the official MCP Server
-2. Plans a step-by-step traversal using Llama 3 (local, no API key needed)
+2. Pattern-matches your question against known graph question shapes
+   and computes a step-by-step traversal deterministically from the
+   graph itself — no external API, no network call, no LLM
 3. Animates through your lineage graph — nodes light up, edges trace,
    camera follows
 4. Surfaces the answer with context: ownership, schemas, tags
@@ -31,7 +33,8 @@ The animation IS the agent's reasoning made visible.
 ```
 User query
 → Next.js API route (/api/agent)
-→ Ollama (Llama 3, local) — plans traversal steps
+→ Deterministic query engine — pattern-matches intent, computes the
+  traversal via BFS/path-finding directly over GRAPH_NODES/GRAPH_EDGES
 → TraversalStep[] returned to frontend
 → useTraversal hook — animates nodes sequentially
 → React Flow canvas — nodes highlight, edges flow, camera follows
@@ -52,7 +55,7 @@ Graph data
 | Graph rendering | @xyflow/react (React Flow v12) |
 | Animation | Framer Motion v12 |
 | Graph layout | Dagre (LR auto-layout) |
-| AI reasoning | Ollama + Llama 3 (local, free) |
+| Query reasoning | Deterministic pattern-matching engine (no external API) |
 | DataHub integration | @modelcontextprotocol/sdk (real MCP stdio) |
 | Styling | Tailwind CSS v4 |
 
@@ -60,8 +63,6 @@ Graph data
 
 - Node.js 20+
 - Yarn
-- Ollama installed and running
-- Llama 3 model pulled
 
 ## Setup
 
@@ -73,16 +74,10 @@ cd datahub-navigator
 # 2. Install dependencies
 yarn install
 
-# 3. Start Ollama (in a separate terminal)
-ollama serve
-
-# 4. Pull Llama 3 (first time only, ~4.7GB)
-ollama pull llama3
-
-# 5. Start the dev server
+# 3. Start the dev server
 yarn dev
 
-# 6. Open http://localhost:3000
+# 4. Open http://localhost:3000
 ```
 
 The app starts in Demo Mode using sample lineage data (15 nodes

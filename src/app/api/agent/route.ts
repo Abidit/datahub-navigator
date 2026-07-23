@@ -1,5 +1,4 @@
-import { GRAPH_NODES } from '@/lib/graphData';
-import { queryOllama } from '@/lib/ollama';
+import { resolveQuery } from '@/lib/queryEngine';
 import type { TraversalStep } from '@/types/graph';
 
 const STEP_DELAY_MS = 600;
@@ -21,7 +20,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    const result = await queryOllama(query, GRAPH_NODES);
+    const result = resolveQuery(query);
     const steps: TraversalStep[] = result.traversal.map((nodeId, index) => ({
       nodeId,
       narrative: result.narrative[index] ?? '',
@@ -35,7 +34,6 @@ export async function POST(request: Request): Promise<Response> {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
-    const status = message.startsWith('Ollama not running') ? 503 : 500;
-    return Response.json({ error: message }, { status });
+    return Response.json({ error: message }, { status: 500 });
   }
 }
